@@ -1,19 +1,20 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { API_URL } from "../config";
-import Vd_icon from "../assets/vd-icon.png"; // ✅ fallback logo
+import Vd_icon from "../assets/vd-icon.png";
 
 const Navbar = () => {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [settings, setSettings] = useState({
     companyName: "Company",
     logoUrl: "",
   });
-  const [loading, setLoading] = useState(true); // ✅ track API load
+  const [loading, setLoading] = useState(true);
 
-  // ✅ Logout clears everything
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -21,13 +22,11 @@ const Navbar = () => {
     window.location.href = "/login";
   };
 
-  // ✅ Language switcher
   const changeLang = (lang) => {
     i18n.changeLanguage(lang);
     document.dir = lang === "ar" || lang === "ur" ? "rtl" : "ltr";
   };
 
-  // ✅ Fetch settings
   useEffect(() => {
     const fetchSettings = async () => {
       try {
@@ -45,158 +44,112 @@ const Navbar = () => {
         setLoading(false);
       }
     };
+
     fetchSettings();
   }, []);
 
-  // ✅ Logo logic
-  const logoToShow =
-    !loading && settings.logoUrl ? settings.logoUrl : (!loading ? Vd_icon : "");
+  const navLinks = [
+    { to: "/home", label: t("home") },
+    { to: "/BusinessFormation", label: t("businessFormation") },
+    { to: "/Visa", label: t("visaServices") },
+    { to: "/ProServices", label: t("proServices") },
+    { to: "/contact", label: t("contact") },
+  ];
+
+  const logoToShow = !loading && settings.logoUrl ? settings.logoUrl : !loading ? Vd_icon : "";
 
   return (
-    <nav className="bg-blue-500 border-gray-200 dark:bg-gray-900">
-      <div className="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
-        {/* Logo & Company Name */}
-        <a
-          href="/"
-          className="flex items-center space-x-3 rtl:space-x-reverse rounded-full"
-        >
+    <nav className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl">
+      <div className="section-shell flex flex-wrap items-center justify-between py-4">
+        <Link to="/home" className="flex items-center gap-3 rounded-full">
           {loading ? (
-            // 🔄 Spinner while loading
-            <div className="h-8 w-8 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            <div className="h-10 w-10 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></div>
           ) : (
             <img
               src={logoToShow}
-              className="h-8 w-8 object-cover rounded-full"
+              className="h-10 w-10 rounded-full object-cover shadow-sm"
               alt="Logo"
-              onError={(e) => (e.currentTarget.src = Vd_icon)} // fallback if broken
+              onError={(e) => {
+                e.currentTarget.src = Vd_icon;
+              }}
             />
           )}
 
-          <span className="self-center text-white text-2xl font-semibold whitespace-nowrap dark:text-white">
-            {settings.companyName || "Bookings"}
-          </span>
-        </a>
+          <div className="flex flex-col">
+            <span className="text-lg font-semibold text-slate-900">
+              {settings.companyName || "Bookings"}
+            </span>
+            <span className="text-sm text-slate-500">Visa & Business Advisory</span>
+          </div>
+        </Link>
 
-        {/* Mobile Menu Toggle */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden text-white focus:outline-none"
+          className="rounded-full border border-slate-200 p-2 text-slate-700 md:hidden"
         >
-          {isOpen ? <X size={28} /> : <Menu size={28} />}
+          {isOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
 
-        {/* Language Buttons (desktop) */}
-        <div className="hidden md:flex items-center md:order-2 space-x-2 rtl:space-x-reverse">
+        <div className="hidden items-center gap-2 md:flex">
+          {navLinks.map((link) => {
+            const isActive = location.pathname === link.to;
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                  isActive ? "bg-blue-600 text-white shadow-md" : "text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+
+          <div className="ml-2 flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 p-1">
+            <button onClick={() => changeLang("en")} className="rounded-full px-2.5 py-1 text-sm font-semibold text-slate-600 hover:bg-white">EN</button>
+            <button onClick={() => changeLang("ar")} className="rounded-full px-2.5 py-1 text-sm font-semibold text-slate-600 hover:bg-white">AR</button>
+            <button onClick={() => changeLang("ru")} className="rounded-full px-2.5 py-1 text-sm font-semibold text-slate-600 hover:bg-white">RU</button>
+          </div>
+
           <button
-            onClick={() => changeLang("en")}
-            className="px-3 py-1 border rounded text-white hover:text-amber-400"
+            onClick={handleLogout}
+            className="rounded-full bg-amber-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-600"
           >
-            EN
-          </button>
-          <button
-            onClick={() => changeLang("ar")}
-            className="px-3 py-1 border rounded text-white hover:text-amber-400"
-          >
-            AR
-          </button>
-          <button
-            onClick={() => changeLang("ru")}
-            className="px-3 py-1 border rounded text-white hover:text-amber-400"
-          >
-            RU
+            {t("logout") || "Logout"}
           </button>
         </div>
+      </div>
 
-        {/* Navigation Links */}
-        <div
-          className={`${
-            isOpen ? "block" : "hidden"
-          } w-full md:flex md:w-auto md:order-1`}
-        >
-          <ul className="flex flex-col font-medium p-4 mt-4 border border-gray-100 rounded-lg bg-blue-600 md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-transparent dark:bg-gray-800 md:dark:bg-gray-900 dark:border-gray-700">
-            <li>
-              <a
-                href="/home"
-                className="block py-2 px-3 text-white hover:text-amber-400"
+      {isOpen && (
+        <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
+          <div className="flex flex-col gap-2">
+            {navLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                onClick={() => setIsOpen(false)}
+                className="rounded-2xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700"
               >
-                {t("home")}
-              </a>
-            </li>
-            <li>
-              <a
-                href="/BusinessFormation"
-                className="block py-2 px-3 text-white hover:text-amber-400"
-              >
-                {t("businessFormation")}
-              </a>
-            </li>
-            <li>
-              <a
-                href="/Visa"
-                className="block py-2 px-3 text-white hover:text-amber-400 "
-              >
-                {t("visaServices")}
-              </a>
-            </li>
-            <li>
-              <a
-                href="/ProServices"
-                className="block py-2 px-3 text-white hover:text-amber-400"
-              >
-                {t("proServices")}
-              </a>
-            </li>
-            <li>
-              <a
-                href="/contact"
-                className="block py-2 px-3 text-white hover:text-amber-400"
-              >
-                {t("contact")}
-              </a>
-            </li>
+                {link.label}
+              </Link>
+            ))}
 
-            {/* 🚀 Logout button */}
-            <li>
-              <button
-                onClick={handleLogout}
-                className="block py-2 px-3 bg-amber-300 rounded-md text-white hover:bg-amber-600 transition"
-              >
-                {t("logout") || "Logout"}
-              </button>
-            </li>
-          </ul>
+            <div className="flex flex-wrap gap-2 pt-2">
+              <button onClick={() => changeLang("en")} className="rounded-full border border-slate-200 px-3 py-2 text-sm">EN</button>
+              <button onClick={() => changeLang("ar")} className="rounded-full border border-slate-200 px-3 py-2 text-sm">AR</button>
+              <button onClick={() => changeLang("ru")} className="rounded-full border border-slate-200 px-3 py-2 text-sm">RU</button>
+            </div>
 
-          {/* Language Buttons (mobile) */}
-          <div className="flex flex-col md:hidden gap-2 mt-4 px-4">
-            <button
-              onClick={() => changeLang("en")}
-              className="px-3 py-1 border rounded text-white hover:text-gray-400"
-            >
-              EN
-            </button>
-            <button
-              onClick={() => changeLang("ar")}
-              className="px-3 py-1 border rounded text-white hover:text-gray-400"
-            >
-              AR
-            </button>
-            <button
-              onClick={() => changeLang("ru")}
-              className="px-3 py-1 border rounded text-white hover:text-gray-400"
-            >
-              RU
-            </button>
-
-            {/* 🚀 Mobile Logout */}
             <button
               onClick={handleLogout}
-              className="px-3 py-2 bg-blue-400 rounded-md text-white hover:bg-blue-600 transition"
+              className="mt-2 rounded-full bg-amber-500 px-4 py-2 text-sm font-semibold text-white"
             >
               {t("logout") || "Logout"}
             </button>
           </div>
         </div>
-      </div>
+      )}
     </nav>
   );
 };

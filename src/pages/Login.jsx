@@ -2,16 +2,20 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { API_URL } from "../config"; // Adjust the path as necessary
+import { API_URL } from "../config";
 
 const Login = ({ setRole, setToken }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError("");
+
     try {
       const { data } = await axios.post(`${API_URL}/api/auth/login`, {
         email,
@@ -19,21 +23,21 @@ const Login = ({ setRole, setToken }) => {
       });
 
       if (data.success) {
-        // Save to localStorage
         localStorage.setItem("token", data.token);
+        localStorage.setItem("refreshToken", data.refreshToken);
         localStorage.setItem("role", data.role);
         localStorage.setItem("name", data.name);
 
-        // Update App state
         setRole(data.role);
         setToken(data.token);
 
-        // Redirect based on role
         if (data.role === "admin") navigate("/admindashboard");
         else navigate("/");
       }
     } catch (err) {
-      setError(err.response?.data?.error || "Login failed");
+      setError(err.response?.data?.message || "Login failed");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -70,9 +74,10 @@ const Login = ({ setRole, setToken }) => {
 
           <button
             type="submit"
-            className="w-full bg-indigo-600 text-white py-2 rounded-lg font-semibold hover:bg-indigo-700 transition duration-300 shadow-md"
+            disabled={loading}
+            className="w-full bg-indigo-600 text-white py-2 rounded-lg font-semibold hover:bg-indigo-700 transition duration-300 shadow-md disabled:opacity-70"
           >
-            Login
+            {loading ? "Signing in..." : "Login"}
           </button>
         </form>
 

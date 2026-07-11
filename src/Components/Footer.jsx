@@ -37,86 +37,48 @@ const Footer = () => {
   }, []);
 
   return (
-    <footer className="bg-gray-600 text-white py-8 px-6">
-      <div className="max-w-screen-xl mx-auto">
-        {/* Top Section */}
-        <div className="flex flex-col md:flex-row md:justify-between gap-8 md:gap-0">
-          {/* Company Info */}
-          <div className="flex flex-col items-center md:items-start text-center md:text-left">
+    <footer className="border-t border-slate-200 bg-slate-950 px-4 py-12 text-white sm:px-6 lg:px-8">
+      <div className="section-shell">
+        <div className="grid gap-10 rounded-[2rem] border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur lg:grid-cols-[1.1fr_0.7fr_0.8fr]">
+          <div>
             <h2 className="text-2xl font-bold">{settings.companyName}</h2>
-            <p className="text-sm mt-2 text-gray-200">
-              Business formation, Visa, PRO & more – all in one place.
+            <p className="mt-3 max-w-md text-sm leading-7 text-slate-300">
+              Business formation, visa processing, PRO support, and advisory services all in one place.
             </p>
           </div>
 
-          {/* Quick Links */}
-          <div className="flex flex-col space-y-2 text-center md:text-left">
-            <h3 className="font-semibold text-lg mb-2">Quick Links</h3>
-            <Link to="/home" className="hover:text-yellow-300 transition">
-              Home
-            </Link>
-            <Link
-              to="/BusinessFormation"
-              className="hover:text-yellow-300 transition"
-            >
-              Business Formation
-            </Link>
-            <Link to="/Visa" className="hover:text-yellow-300 transition">
-              Visa Services
-            </Link>
-            <Link
-              to="/ProServices"
-              className="hover:text-yellow-300 transition"
-            >
-              PRO Services
-            </Link>
-            <Link to="/contact" className="hover:text-yellow-300 transition">
-              Contact
-            </Link>
+          <div>
+            <h3 className="mb-4 text-lg font-semibold">Quick Links</h3>
+            <div className="flex flex-col gap-2 text-sm text-slate-300">
+              <Link to="/home" className="transition hover:text-amber-300">Home</Link>
+              <Link to="/BusinessFormation" className="transition hover:text-amber-300">Business Formation</Link>
+              <Link to="/Visa" className="transition hover:text-amber-300">Visa Services</Link>
+              <Link to="/ProServices" className="transition hover:text-amber-300">PRO Services</Link>
+              <Link to="/contact" className="transition hover:text-amber-300">Contact</Link>
+            </div>
           </div>
 
-          {/* Contact Info */}
-          <div className="flex flex-col space-y-2 text-center md:text-left">
-            <h3 className="font-semibold text-lg mb-2">Contact</h3>
-            <a
-              href={`mailto:${settings.footer?.email}`}
-              className="flex items-center gap-2 justify-center md:justify-start hover:text-yellow-300"
-            >
-              <Mail size={18} /> {settings.footer?.email}
-            </a>
-            <a
-              href={`tel:${settings.footer?.phone}`}
-              className="flex items-center gap-2 justify-center md:justify-start hover:text-yellow-300"
-            >
-              <Phone size={18} /> {settings.footer?.phone}
-            </a>
-            <p className="text-sm">{settings.footer?.address}</p>
+          <div>
+            <h3 className="mb-4 text-lg font-semibold">Contact</h3>
+            <div className="flex flex-col gap-3 text-sm text-slate-300">
+              <a href={`mailto:${settings.footer?.email}`} className="flex items-center gap-2 transition hover:text-amber-300">
+                <Mail size={16} /> {settings.footer?.email}
+              </a>
+              <a href={`tel:${settings.footer?.phone}`} className="flex items-center gap-2 transition hover:text-amber-300">
+                <Phone size={16} /> {settings.footer?.phone}
+              </a>
+              <p className="text-sm">{settings.footer?.address}</p>
+            </div>
           </div>
         </div>
 
-        {/* Divider */}
-        <div className="border-t border-white/30 my-6"></div>
-
-        {/* Bottom Section */}
-        <div className="flex flex-col md:flex-row items-center justify-between text-center gap-4">
-          {/* Social Icons */}
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-slate-400 md:flex-row">
           <div className="flex gap-4">
-            <a href="#" className="hover:text-yellow-300">
-              <Facebook size={20} />
-            </a>
-            <a href="#" className="hover:text-yellow-300">
-              <Twitter size={20} />
-            </a>
-            <a href="#" className="hover:text-yellow-300">
-              <Instagram size={20} />
-            </a>
+            <a href="#" className="transition hover:text-amber-300"><Facebook size={18} /></a>
+            <a href="#" className="transition hover:text-amber-300"><Twitter size={18} /></a>
+            <a href="#" className="transition hover:text-amber-300"><Instagram size={18} /></a>
           </div>
-
-          {/* Copyright */}
-          <p className="text-sm text-gray-200">
-            © {new Date().getFullYear()} {settings.companyName}. All rights
-            reserved.
-          </p>
+          <p>© {new Date().getFullYear()} {settings.companyName}. All rights reserved.</p>
         </div>
       </div>
     </footer>

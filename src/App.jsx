@@ -18,43 +18,43 @@ import Register from './pages/Register';
 
 function App() {
   const [role, setRole] = useState(localStorage.getItem("role"));
- const [token, setToken] = useState(localStorage.getItem("token"));
+  const [token, setToken] = useState(localStorage.getItem("token"));
+
   return (
     <Router>
-      <Navbar />
-      <Routes>
-        {/* ✅ If not logged in → go to login */}
-        <Route path="/" element={token ? <Home /> : <Navigate to="/login" />} />
-        <Route path="/home" element={token ? <Home /> : <Navigate to="/login" />} />
+      <div className="min-h-screen bg-slate-50 text-slate-900">
+        <Navbar />
+        <main className="min-h-[70vh]">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/home" element={<Home />} />
 
-        {/* Public routes */}
-        <Route path="/BusinessFormation" element={token ? <BusinessFormation /> : <Navigate to="/login" />} />
-        <Route path="/Visa" element={token ? <VisaServices /> : <Navigate to="/login" />} />
-        <Route path="/ProServices" element={token ? <ProServices /> : <Navigate to="/login" />} />
-        <Route path="/contact" element={token ? <Contact /> : <Navigate to="/login" />} />
-        <Route path="/chat" element={token ? <Chatbot /> : <Navigate to="/login" />} />
-        <Route path="/vedio" element={token ? <VideoCall /> : <Navigate to="/login" />} />
+            <Route path="/BusinessFormation" element={token ? <BusinessFormation /> : <Navigate to="/login" />} />
+            <Route path="/Visa" element={token ? <VisaServices /> : <Navigate to="/login" />} />
+            <Route path="/ProServices" element={token ? <ProServices /> : <Navigate to="/login" />} />
+            <Route path="/contact" element={token ? <Contact /> : <Navigate to="/login" />} />
+            <Route path="/chat" element={token ? <Chatbot /> : <Navigate to="/login" />} />
+            <Route path="/vedio" element={token ? <VideoCall /> : <Navigate to="/login" />} />
 
-        {/* Auth routes */}
-           <Route path="/login" element={<Login setRole={setRole} setToken={setToken} />} />
-        <Route path="/register" element={<Register />} />
+            <Route path="/login" element={<Login setRole={setRole} setToken={setToken} />} />
+            <Route path="/register" element={<Register />} />
 
-        {/* ✅ Protected Admin Dashboard */}
-        <Route
-          path="/admindashboard"
-          element={
-            <ProtectedRoute role={role} allowedRoles={["admin"]}>
-              <AdminDashboard />
-            </ProtectedRoute>
-          }
-        />
+            <Route
+              path="/admindashboard"
+              element={
+                <ProtectedRoute role={role} allowedRoles={["admin"]}>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
 
-        {/* Unauthorized */}
-        <Route path="/unauthorized" element={<h1>🚫 Unauthorized</h1>} />
-      </Routes>
+            <Route path="/unauthorized" element={<h1 className="p-10 text-center text-xl font-semibold">🚫 Unauthorized</h1>} />
+          </Routes>
+        </main>
 
-      <FloatingChatbot />
-      <Footer />
+        <FloatingChatbot />
+        <Footer />
+      </div>
     </Router>
   );
 }

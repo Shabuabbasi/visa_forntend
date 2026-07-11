@@ -2,19 +2,23 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { API_URL } from "../config"; // Adjust the path as necessary
+import { API_URL } from "../config";
 
 const Register = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("user"); // default = user
+  const [role, setRole] = useState("user");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError("");
+
     try {
       const res = await axios.post(`${API_URL}/api/auth/register`, {
         name,
@@ -25,14 +29,15 @@ const Register = () => {
 
       if (res.data.success) {
         setSuccess("✅ Registration successful! Redirecting to login...");
-        setError("");
         setTimeout(() => {
           navigate("/login");
         }, 1500);
       }
     } catch (err) {
-      setError(err.response?.data?.error || "Registration failed");
+      setError(err.response?.data?.message || "Registration failed");
       setSuccess("");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -86,9 +91,10 @@ const Register = () => {
 
           <button
             type="submit"
-            className="w-full bg-green-500 text-white py-2 rounded-lg font-semibold hover:bg-green-600 transition duration-300 shadow-md"
+            disabled={loading}
+            className="w-full bg-green-500 text-white py-2 rounded-lg font-semibold hover:bg-green-600 transition duration-300 shadow-md disabled:opacity-70"
           >
-            Register
+            {loading ? "Creating account..." : "Register"}
           </button>
         </form>
 
